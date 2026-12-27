@@ -1,56 +1,67 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ddddd</title>
-    
-    <link rel="icon" type="image/jpg" href="assets/img/home.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="《并行和分布式计算》课程考试复习：知识卡片、公式速查、选择题与判断题自测。">
+  <title>并行分布式计算 · 考试复习助手</title>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="bg-texture"></div>
-    <div class="bg-grid"></div>
-    
-    <nav class="navbar" id="navbar">
-        <div class="navbar-inner">
-            <a href="index.html" class="navbar-brand">
-                <div class="navbar-brand-icon">
-                    <img src="assets/img/home.png" alt="Logo">
-                </div>
-                ddddd
-            </a>
-            
-            <button class="navbar-toggle" id="navbarToggle" aria-label="切换菜单">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-            
-            <div class="navbar-links" id="navbarLinks">
-                <a href="index.html" class="navbar-link active">博客</a>
-            </div>
+  <div id="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">PDC</div>
+        <div class="brand-text">
+          <h1>并行分布式计算</h1>
+          <p>考试复习助手</p>
         </div>
-    </nav>
+      </div>
 
-    <section class="filter-section" style="margin-top: var(--space-8);">
-        <div class="search-box">
-            <input type="text" id="searchInput" class="search-input" placeholder="搜索文章..." aria-label="搜索文章">
-        </div>
-        <div class="category-list" id="categoryList">
-        </div>
-    </section>
+      <div class="search-wrap">
+        <input id="searchInput" type="search" placeholder="搜索知识点 / 题目 / 关键词…" autocomplete="off" aria-label="搜索">
+        <div class="search-results" id="searchResults" hidden></div>
+      </div>
 
-    <section>
-        <h2 class="section-title">最新文章</h2>
-        <div class="post-list" id="postList">
-        </div>
-    </section>
+      <nav class="nav" id="nav" aria-label="章节导航"></nav>
 
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <script src="assets/js/script.js"></script>
+      <div class="sidebar-footer">
+        <div class="mini-stat" id="sidebarStat"></div>
+        <div class="offline-tag">离线可用 · 内容来自课程 PPT</div>
+      </div>
+    </aside>
+
+    <div class="overlay" id="overlay"></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="打开目录">目录</button>
+        <div class="crumb" id="crumb">学习首页</div>
+        <div class="top-actions">
+          <button class="btn ghost small" id="focusQuickBtn" type="button">重点速览</button>
+          <button class="btn ghost" id="themeBtn" type="button">深色模式</button>
+          <button class="btn primary small" id="quizQuickBtn" type="button">开始自测</button>
+        </div>
+      </header>
+
+      <div class="content" id="content"></div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="annotations.js"></script>
+  <script src="data-extra.js"></script>
+  <script src="annotations-extra.js"></script>
+  <script src="quiz-data.js"></script>
+  <script src="quiz-extra.js"></script>
+  <script src="exam.js"></script>
+  <script src="focus.js"></script>
+  <script src="programming.js"></script>
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
