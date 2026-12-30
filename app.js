@@ -396,7 +396,7 @@
         </div>
         <div class="tip-card">
           <h4>第 3 章：高频概念速记</h4>
-          <p>结构模型、访存模型、互连网络、PRAM/APRAM/BSP/LogP、性能与可扩放性、PCAM、进程线程/同步、OpenMP、CUDA、MPI、MapReduce、分布式同步、稠密矩阵、三大墙。</p>
+          <p>结构/访存模型、PRAM/BSP/LogP、PCAM、进程线程/OpenMP、CUDA、MPI/MapReduce、分布式同步、稠密矩阵。</p>
         </div>
         <div class="tip-card">
           <h4>第 4 章：4 道算法标准答案</h4>
