@@ -87,5 +87,54 @@ const QUIZ_DATA = [
     question: "OpenMP task 版并行归并排序中，父区间在调用 merge 之前必须用 taskwait 等待左右两个子任务完成（或通过等价同步保证），否则会发生数据竞争。",
     answer: true,
     explain: "两个子任务并行排序左右子区间，父任务需要等它们都有序后才能归并；taskwait 保证 merge 看到正确的有序数据。"
+  },
+  {
+    id: "q191", chapter: "ch3", type: "single",
+    question: "BSP 模型的一个超级步（Superstep）包含哪些阶段？",
+    options: ["只有本地计算", "本地计算 + 通信 + 全局同步", "只有通信", "仅点对点消息传递，无同步"],
+    answer: 1,
+    explain: "BSP 超级步 = 局部计算 + 通过选路器收发消息 + 全局同步障；参数 L 是同步障时间，g 是带宽因子。"
+  },
+  {
+    id: "q192", chapter: "ch3", type: "single",
+    question: "LogP 模型中 L、o、g、P 分别表示？",
+    options: ["L 同步障时间、o 消息数、g 带宽、P 进程数", "L 网络延迟、o 收发开销、g 消息间隔、P 处理器数", "L 负载、o 排序、g 粒度、P 并行度", "L 延迟、o 资源占用、g 通信量、P 端口数"],
+    answer: 1,
+    explain: "LogP：L 网络延迟，o 处理器收发消息的额外开销，g 连续收发消息的最小时间间隔（=1/带宽），P 处理器/存储器模块数。"
+  },
+  {
+    id: "q193", chapter: "ch3", type: "single",
+    question: "Cache 伪共享（False Sharing）指的是？",
+    options: ["同一 Cache 行中逻辑上不同的数据被多个处理器读写，导致该 Cache 行来回移动", "多个线程读同一只读变量", "共享内存容量不足", "Cache 命中率过高"],
+    answer: 0,
+    explain: "Cache 行是 Cache 与内存之间交换数据的最小单位；逻辑上不同的数据若落在同一 Cache 行，被多线程写时会引发该行在两个 Cache 间来回移动（乒乓），性能下降。"
+  },
+  {
+    id: "q194", chapter: "ch3", type: "single",
+    question: "OpenMP 中 schedule(dynamic) 与 schedule(static) 的主要区别是？",
+    options: ["static 动态均衡且开销大；dynamic 静态分配且开销小", "dynamic 动态均衡好但调度开销较大；static 静态分配开销小但可能负载不均", "两者完全相同", "static 只能用于任务并行，dynamic 只能用于数据并行"],
+    answer: 1,
+    explain: "static 按块静态分组给线程，开销小但可能负载不均；dynamic 先到先服务动态分配，均衡好但调度开销大；guided 介于两者之间。"
+  },
+  {
+    id: "q195", chapter: "ch3", type: "single",
+    question: "关于 MapReduce 的 Combiner，下列说法正确的是？",
+    options: ["Combiner 一定会执行且只执行一次", "Combiner 是 map 端本地预聚合，满足结合律/交换律且不改变结果时才能使用，可能执行 0/1/多次", "Combiner 可以替代 Partitioner", "求平均值时必须直接用平均值做 Combiner"],
+    answer: 1,
+    explain: "Combiner 签名同 reduce，在 map 端做本地合并减少 shuffle；可能运行 0/1/多次，不能改变正确性；求平均值不能只传平均值，需保留 sum 与 count。"
+  },
+  {
+    id: "q196", chapter: "ch3", type: "single",
+    question: "GFS/HDFS 的核心设计思想是？",
+    options: ["移动数据到 worker 再计算", "文件按大块存储、多副本、单 master/NameNode 管元数据，移动计算到数据附近", "随机小文件读写优先", "取消所有副本以节省空间"],
+    answer: 1,
+    explain: "GFS/HDFS 面向大文件流式读取，文件按大块（如 64MB）存储并多副本，master/NameNode 管理元数据，核心是移动计算到数据附近。"
+  },
+  {
+    id: "q197", chapter: "ch3", type: "single",
+    question: "分布式互斥算法的三项基本要求是？",
+    options: ["ME1 安全性、ME2 活性、ME3 顺序性", "高吞吐、低延迟、低功耗", "一致性、可用性、分区容忍", "静态、动态、引导调度"],
+    answer: 0,
+    explain: "ME1 安全性：同一时刻最多一个进程在临界区；ME2 活性：请求最终能成功（无死锁、无饥饿）；ME3 顺序性：按 happened-before 顺序进入临界区。"
   }
 ];
