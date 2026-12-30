@@ -1,40 +1,6 @@
 (function () {
   "use strict";
 
-  if (typeof EXTRA_CHAPTERS !== "undefined" && Array.isArray(EXTRA_CHAPTERS)) {
-    const cheatIdx = COURSE_DATA.chapters.findIndex((c) => c.id === "cheat");
-    if (cheatIdx >= 0) COURSE_DATA.chapters.splice(cheatIdx, 0, ...EXTRA_CHAPTERS);
-    else COURSE_DATA.chapters.push(...EXTRA_CHAPTERS);
-  }
-  if (typeof EXTRA_SECTION_NOTES !== "undefined") {
-    Object.assign(SECTION_NOTES, EXTRA_SECTION_NOTES);
-  }
-  if (typeof EXTRA_QUIZ !== "undefined" && Array.isArray(EXTRA_QUIZ)) {
-    QUIZ_DATA.push(...EXTRA_QUIZ);
-  }
-  if (typeof EXAM_CHAPTER !== "undefined") {
-    const ch0Idx = COURSE_DATA.chapters.findIndex((c) => c.id === "ch0");
-    if (ch0Idx >= 0) COURSE_DATA.chapters.splice(ch0Idx + 1, 0, EXAM_CHAPTER);
-    else COURSE_DATA.chapters.unshift(EXAM_CHAPTER);
-  }
-  if (typeof EXAM_SECTION_NOTES !== "undefined") {
-    Object.assign(SECTION_NOTES, EXAM_SECTION_NOTES);
-  }
-  if (typeof EXAM_QUIZ !== "undefined" && Array.isArray(EXAM_QUIZ)) {
-    QUIZ_DATA.push(...EXAM_QUIZ);
-  }
-  if (typeof FOCUS_CHAPTER !== "undefined") {
-    COURSE_DATA.chapters.unshift(FOCUS_CHAPTER);
-  }
-  if (typeof PROGRAMMING_CHAPTER !== "undefined") {
-    const focusIdx = COURSE_DATA.chapters.findIndex((c) => c.id === "focus");
-    if (focusIdx >= 0) COURSE_DATA.chapters.splice(focusIdx + 1, 0, PROGRAMMING_CHAPTER);
-    else COURSE_DATA.chapters.unshift(PROGRAMMING_CHAPTER);
-  }
-  if (typeof PROGRAMMING_QUIZ !== "undefined" && Array.isArray(PROGRAMMING_QUIZ)) {
-    QUIZ_DATA.push(...PROGRAMMING_QUIZ);
-  }
-
   const KEYS = {
     theme: "pdc_theme_v1",
     visited: "pdc_visited_v1",
@@ -261,7 +227,7 @@
         <span class="nav-num">首页</span><span class="nav-title">学习首页</span><span class="nav-badge">总览</span>
       </button>`
     );
-    items.push('<div class="nav-group-title">课程章节</div>');
+    items.push('<div class="nav-group-title">背诵章节</div>');
 
     COURSE_DATA.chapters.forEach((ch) => {
       const active = state.route === ch.id ? "active" : "";
@@ -391,8 +357,8 @@
 
     content.innerHTML = `
       <section class="hero">
-        <h2>并行和分布式计算 · 期末冲刺</h2>
-        <p>把 19 份课程 PPT/PDF 浓缩成知识卡片与题库：体系结构、并行模型、性能评测、算法设计、稠密矩阵、Qt/OpenMP、CUDA、Socket/RPC/MPI、MapReduce、图算法与数据库、分布式同步算法，以及以大模型训练为例的课程总复习。每张卡片顶部都有<b>「详细讲解」</b>，补充概念之间的关系、推导过程和具体例子；先读懂详细讲解，再看下面的考点清单，最后刷题查漏补缺。</p>
+        <h2>并行和分布式计算 · 期末背诵版</h2>
+        <p>只保留《期末背诵版》内容：必背公式、概念辨析 8 题、计算与设计 5 题、前半学期必背知识点、算法题万能模板，以及 2026/01 去年真题标准答案（5 道简答 + 4 道算法）。内容按“直接背诵”整理，先背公式和答案，再用自测题查漏补缺。</p>
         <div class="hero-stats">
           <div class="hero-stat"><b>${COURSE_DATA.chapters.length}</b><span>章节模块</span></div>
           <div class="hero-stat"><b>${totalSections}</b><span>知识卡片</span></div>
@@ -400,9 +366,9 @@
           <div class="hero-stat"><b>${summary.accuracy}%</b><span>已答正确率（${summary.answered}/${summary.total}）</span></div>
         </div>
         <div class="hero-actions">
-          <button class="btn solid" data-action="go-focus" type="button">只看重点：定律 + 编程模板</button>
-          <button class="btn" data-action="go-prog" type="button">算法编程四大块：OpenMP / CUDA / MapReduce / MPI</button>
-          <button class="btn" data-action="go-exam" type="button">期末真题专项（简答 + 算法 70 分）</button>
+          <button class="btn solid" data-action="go-focus" type="button">必背公式</button>
+          <button class="btn" data-action="go-prog" type="button">概念辨析 8 题</button>
+          <button class="btn" data-action="go-exam" type="button">去年真题标准答案</button>
           <button class="btn" data-action="random-quiz" type="button">随机测试 20 题</button>
           <button class="btn" data-action="wrong-quiz" type="button">错题重练${summary.wrong ? "（" + summary.wrong + "）" : ""}</button>
           <button class="btn" data-action="continue" type="button">继续学习</button>
@@ -410,55 +376,39 @@
       </section>
 
       <div class="section-heading">
-        <h3>课程章节</h3>
+        <h3>背诵章节</h3>
         <p>点击任意卡片进入知识卡片 · 已学 ${visited.length}/${COURSE_DATA.chapters.length}</p>
       </div>
       <div class="chapter-grid">${chapterCards}</div>
 
       <div class="section-heading">
-        <h3>复习建议</h3>
-        <p>按考试题型分配时间</p>
+        <h3>背诵顺序建议</h3>
+        <p>先背公式和模板，再背概念与真题答案</p>
       </div>
       <div class="tips-grid">
         <div class="tip-card">
-          <h4>算法 70 分：四大编程模型</h4>
-          <p>OpenMP、CUDA、MapReduce、MPI 逐个讲透：线程/进程组织、同步通信、完整代码逐行解释、经典题模板（π 积分、归并排序、向量内积、矩阵乘法、物品对计数、倒排索引、PSRS）与易错点。</p>
+          <h4>第 1 章：必背公式</h4>
+          <p>Amdahl、Gustafson、流水线气泡、Ring AllReduce、混合精度 Adam 显存、FP32/FP16/BF16 格式。计算题先套这一章。</p>
         </div>
         <div class="tip-card">
-          <h4>时间不够：只看重点速览</h4>
-          <p>一页看完必背定律公式（Amdahl/Gustafson/Sun-Ni、BSP/LogP、通信与训练公式）、5 道高频简答一句话答案，以及 OpenMP 归并、CUDA 内积、MapReduce 物品对、PSRS 四个可默写模板。</p>
+          <h4>第 2 章：概念辨析 8 题</h4>
+          <p>数据并行/模型并行、Amdahl 解释、GPipe vs 1F1B、张量并行、ZeRO-1/2/3、PS vs Ring、同步/异步 SGD、算子融合与 FlashAttention。</p>
         </div>
         <div class="tip-card">
-          <h4>先刷期末真题专项</h4>
-          <p>回忆版 5 道简答 + 4 道算法题：Amdahl、Shared Memory、Barrier、Lamport、环选举，以及并行归并排序、CUDA 向量内积、MapReduce 物品对计数、PSRS，含可落笔的代码与答题模板。</p>
+          <h4>第 3 章：计算与设计 5 题</h4>
+          <p>幻灯片原题：Amdahl/Gustafson、流水线气泡、Ring AllReduce、显存估算、MapReduce 精确去重，背步骤和答案。</p>
         </div>
         <div class="tip-card">
-          <h4>先抓框架</h4>
-          <p>第 1–4 章是概念与计算题核心：结构/访存模型、互连网络指标、PRAM/BSP/LogP、Amdahl/Gustafson/Sun-Ni 与可扩放性。</p>
+          <h4>第 4 章：基础知识点</h4>
+          <p>PCM、PRAM/BSP/LogP、互连与存储层次、CUDA、MapReduce、MPI 集合通信、参数服务器、三大墙、稠密矩阵并行。</p>
         </div>
         <div class="tip-card">
-          <h4>再练算法</h4>
-          <p>第 5–6 章记清 PSRS 八步、KMP next、Floyd-Warshall 的 (min,+) 乘法，以及 Cannon/Fox/Systolic/DNS 的区别。</p>
+          <h4>第 5 章：算法模板</h4>
+          <p>CUDA 向量加/归约、MapReduce WordCount/精确去重、MPI 集合通信答题句式，直接背伪代码与关键同步点。</p>
         </div>
         <div class="tip-card">
-          <h4>编程是重头</h4>
-          <p>第 7–10 章对比进程/线程、同步原语、OpenMP 子句、CUDA 线程与内存层次、UDP/TCP、RPC 语义与 MPI 函数。</p>
-        </div>
-        <div class="tip-card">
-          <h4>MapReduce 与 IR</h4>
-          <p>第 11–12 章掌握 Combiner、Pairs/Stripes、倒排索引、Heaps/Zipf、N-gram 平滑、IKN 与 Stupid Backoff，注意 perplexity 与 BLEU 的区别。</p>
-        </div>
-        <div class="tip-card">
-          <h4>新增：图算法与数据库</h4>
-          <p>第 13 章掌握邻接矩阵/邻接表、并行 BFS 的 mapper/reducer 流程、带权图迭代、PageRank 的 MapReduce 实现、关系操作、二次排序与各类 Join。</p>
-        </div>
-        <div class="tip-card">
-          <h4>新增：分布式同步</h4>
-          <p>第 14 章重点区分时钟偏移/漂移、Cristian/Berkeley/NTP、Lamport 逻辑时钟与向量时钟，以及互斥算法（服务器、环、组播、Maekawa）和选举（环、Bully）。</p>
-        </div>
-        <div class="tip-card">
-          <h4>新增：大模型训练总复习</h4>
-          <p>第 16 章把全课串起来：三堵墙、MFU 与强/弱扩展、DP/TP/PP/CP/EP、ZeRO 三阶段、Ring AllReduce、FlashAttention、显存与综合计算题。</p>
+          <h4>第 6 章：去年真题标准答案</h4>
+          <p>2026/01 回忆版 5 道简答 + 4 道算法：Amdahl、Shared Memory、Barrier、Lamport、环选举、并行归并排序、CUDA 向量内积、MapReduce 物品对、PSRS。</p>
         </div>
       </div>
     `;
@@ -952,13 +902,13 @@
     const action = el.dataset.action;
     switch (action) {
       case "go-focus":
-        navigate("focus");
+        navigate("ch1");
         break;
       case "go-prog":
-        navigate("prog");
+        navigate("ch2");
         break;
       case "go-exam":
-        navigate("exam");
+        navigate("ch6");
         break;
       case "random-quiz":
         state.quizFilter = { chapter: "all", type: "all" };
@@ -1189,7 +1139,7 @@
     $("#menuBtn").addEventListener("click", openSidebar);
     overlay.addEventListener("click", closeSidebar);
 
-    $("#focusQuickBtn").addEventListener("click", () => navigate("focus"));
+    $("#focusQuickBtn").addEventListener("click", () => navigate("ch1"));
 
     $("#quizQuickBtn").addEventListener("click", () => {
       state.quizFilter = { chapter: "all", type: "all" };
