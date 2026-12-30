@@ -3,9 +3,9 @@
 
   const KEYS = {
     theme: "pdc_theme_v1",
-    visited: "pdc_visited_v1",
-    quiz: "pdc_quiz_v1",
-    last: "pdc_last_chapter_v1"
+    visited: "pdc_visited_v2",
+    quiz: "pdc_quiz_v2",
+    last: "pdc_last_chapter_v2"
   };
 
   const state = {
