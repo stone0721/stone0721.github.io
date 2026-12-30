@@ -358,7 +358,7 @@
     content.innerHTML = `
       <section class="hero">
         <h2>并行和分布式计算 · 期末背诵版</h2>
-        <p>只保留《期末背诵版》内容：必背公式、概念辨析 8 题、计算与设计 5 题、前半学期必背知识点、算法题万能模板，以及 2026/01 去年真题标准答案（5 道简答 + 4 道算法）。内容按“直接背诵”整理，先背公式和答案，再用自测题查漏补缺。</p>
+        <p>只保留高概率考点：性能评价公式、2026/01 去年真题 5 道简答标准答案、高频概念速记、去年真题 4 道算法标准答案。越少越好，先背简答和算法，再用自测题查漏补缺。</p>
         <div class="hero-stats">
           <div class="hero-stat"><b>${COURSE_DATA.chapters.length}</b><span>章节模块</span></div>
           <div class="hero-stat"><b>${totalSections}</b><span>知识卡片</span></div>
@@ -367,9 +367,9 @@
         </div>
         <div class="hero-actions">
           <button class="btn solid" data-action="go-focus" type="button">必背公式</button>
-          <button class="btn" data-action="go-prog" type="button">概念辨析 8 题</button>
-          <button class="btn" data-action="go-exam" type="button">去年真题标准答案</button>
-          <button class="btn" data-action="random-quiz" type="button">随机测试 20 题</button>
+          <button class="btn" data-action="go-prog" type="button">5 道简答答案</button>
+          <button class="btn" data-action="go-exam" type="button">4 道算法答案</button>
+          <button class="btn" data-action="random-quiz" type="button">随机测试</button>
           <button class="btn" data-action="wrong-quiz" type="button">错题重练${summary.wrong ? "（" + summary.wrong + "）" : ""}</button>
           <button class="btn" data-action="continue" type="button">继续学习</button>
         </div>
@@ -383,32 +383,24 @@
 
       <div class="section-heading">
         <h3>背诵顺序建议</h3>
-        <p>先背公式和模板，再背概念与真题答案</p>
+        <p>只背这 4 块</p>
       </div>
       <div class="tips-grid">
         <div class="tip-card">
-          <h4>第 1 章：必背公式</h4>
-          <p>Amdahl、Gustafson、流水线气泡、Ring AllReduce、混合精度 Adam 显存、FP32/FP16/BF16 格式。计算题先套这一章。</p>
+          <h4>第 1 章：性能评价公式</h4>
+          <p>加速比、效率、Amdahl、Gustafson、Sun-Ni，以及两道计算例题。</p>
         </div>
         <div class="tip-card">
-          <h4>第 2 章：概念辨析 8 题</h4>
-          <p>数据并行/模型并行、Amdahl 解释、GPipe vs 1F1B、张量并行、ZeRO-1/2/3、PS vs Ring、同步/异步 SGD、算子融合与 FlashAttention。</p>
+          <h4>第 2 章：5 道简答标准答案</h4>
+          <p>去年真题：Amdahl、Shared Memory、Barrier、Lamport 时间、环选举。</p>
         </div>
         <div class="tip-card">
-          <h4>第 3 章：计算与设计 5 题</h4>
-          <p>幻灯片原题：Amdahl/Gustafson、流水线气泡、Ring AllReduce、显存估算、MapReduce 精确去重，背步骤和答案。</p>
+          <h4>第 3 章：高频概念速记</h4>
+          <p>PCAM、PRAM/BSP/LogP、CUDA、MapReduce、MPI 集合通信、稠密矩阵并行。</p>
         </div>
         <div class="tip-card">
-          <h4>第 4 章：基础知识点</h4>
-          <p>PCM、PRAM/BSP/LogP、互连与存储层次、CUDA、MapReduce、MPI 集合通信、参数服务器、三大墙、稠密矩阵并行。</p>
-        </div>
-        <div class="tip-card">
-          <h4>第 5 章：算法模板</h4>
-          <p>CUDA 向量加/归约、MapReduce WordCount/精确去重、MPI 集合通信答题句式，直接背伪代码与关键同步点。</p>
-        </div>
-        <div class="tip-card">
-          <h4>第 6 章：去年真题标准答案</h4>
-          <p>2026/01 回忆版 5 道简答 + 4 道算法：Amdahl、Shared Memory、Barrier、Lamport、环选举、并行归并排序、CUDA 向量内积、MapReduce 物品对、PSRS。</p>
+          <h4>第 4 章：4 道算法标准答案</h4>
+          <p>去年真题：并行归并排序、CUDA 向量内积、MapReduce 物品对（附去重变体）、PSRS。</p>
         </div>
       </div>
     `;
@@ -711,12 +703,12 @@
           </div>
         </div>
         <div class="mode-actions">
-          <button class="btn primary" data-action="start-random" type="button" ${filtered.length ? "" : "disabled"}>随机测试（最多 20 题）</button>
+          <button class="btn primary" data-action="start-random" type="button" ${filtered.length ? "" : "disabled"}>随机测试</button>
           <button class="btn" data-action="start-order" type="button" ${filtered.length ? "" : "disabled"}>顺序练习（${filtered.length} 题）</button>
           <button class="btn" data-action="start-wrong" type="button" ${wrongFiltered.length ? "" : "disabled"}>错题重练（${wrongFiltered.length} 题）</button>
           <button class="btn" data-action="wrong-quiz" type="button" ${stats.wrong.length ? "" : "disabled"}>全部错题重练（${stats.wrong.length} 题）</button>
         </div>
-        <div class="quiz-note">随机测试每次从当前筛选范围中随机抽取最多 20 题；顺序练习按题库顺序；错题重练只练错题本中符合条件的题目。</div>
+        <div class="quiz-note">随机测试每次从当前筛选范围中随机抽题；顺序练习按题库顺序；错题重练只练错题本中符合条件的题目。</div>
       </div>
 
       <div class="quiz-panel">
@@ -908,7 +900,7 @@
         navigate("ch2");
         break;
       case "go-exam":
-        navigate("ch6");
+        navigate("ch4");
         break;
       case "random-quiz":
         state.quizFilter = { chapter: "all", type: "all" };
