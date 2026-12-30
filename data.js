@@ -9,27 +9,27 @@ const COURSE_DATA = {
       "sections": [
         {
           "title": "1.1 加速比",
-          "html": "<ul><li>加速比：<code>S = T1 / Tp</code></li><li>效率：<code>E = S / p</code></li></ul>"
+          "html": "<ul><li>加速比：$S = T_1 / T_p$</li><li>效率：$E = S / p$</li></ul>"
         },
         {
           "title": "1.2 Amdahl 定律（固定问题规模）",
-          "html": "<p>设串行比例为 <code>f</code>，处理器（卡）数为 <code>p</code>：</p>\n<pre><code>S = 1 / ( f + (1-f)/p )</code></pre>\n<ul><li>加速比上限：<code>S ≤ 1/f</code>。</li><li>含义：<strong>通信、同步、流水线气泡等不能并行部分都是 f，不会随卡数增加而缩小。</strong></li></ul>"
+          "html": "<p>设串行比例为 $f$，处理器（卡）数为 $p$：</p>\n<div class=\"formula\">$$S = \\frac{1}{f + \\frac{1-f}{p}}$$</div>\n<ul><li>加速比上限：$S \\le 1/f$。</li><li>含义：<strong>通信、同步、流水线气泡等不能并行部分都是 $f$，不会随卡数增加而缩小。</strong></li></ul>"
         },
         {
           "title": "1.3 Gustafson 定律（弱扩展、规模随卡数扩大）",
-          "html": "<pre><code>S = p - f(p-1) = f + (1-f)p</code></pre>\n<ul><li>比 Amdahl 乐观；弱扩展时问题规模也变大。</li></ul>"
+          "html": "<div class=\"formula\">$$S = p - f(p-1) = f + (1-f)p$$</div>\n<ul><li>比 Amdahl 乐观；弱扩展时问题规模也变大。</li></ul>"
         },
         {
           "title": "1.4 流水线气泡",
-          "html": "<p><code>p</code> = 流水线级数，<code>m</code> = 微批次数：</p>\n<pre><code>GPipe 气泡占比 = (p-1) / (m+p-1)</code></pre>\n<p>交错式 1F1B（虚拟段数 v）：</p>\n<pre><code>气泡占比 ≈ ((p-1)/v) / (m + (p-1)/v)\n        = (p-1) / (v·m + p - 1)</code></pre>\n<ul><li>v 越大，气泡越小；但引入更多通信/调度开销。</li></ul>"
+          "html": "<p>$p$ = 流水线级数，$m$ = 微批次数：</p>\n<div class=\"formula\">$$\\text{GPipe 气泡占比} = \\frac{p-1}{m+p-1}$$</div>\n<p>交错式 1F1B（虚拟段数 $v$）：</p>\n<div class=\"formula\">$$\\text{气泡占比} \\approx \\frac{(p-1)/v}{m + (p-1)/v} = \\frac{p-1}{v m + p - 1}$$</div>\n<ul><li>$v$ 越大，气泡越小；但引入更多通信/调度开销。</li></ul>"
         },
         {
           "title": "1.5 通信时间",
-          "html": "<p>通式：</p>\n<pre><code>T ≈ 数据量 / 带宽 + 步数 × 单步延迟</code></pre>\n<p>Ring AllReduce（p 张卡，总数据量 M，链路带宽 B，单步启动延迟 α）：</p>\n<pre><code>T ≈ [2(p-1)/p] · (M/B) + 2(p-1)·α</code></pre>\n<ul><li>Ring AllReduce 共 <code>2(p-1)</code> 步，每步传 <code>M/p</code>。</li><li><strong>注意单位：1 B = 8 b；100 GB/s 是字节，100 Gb/s 是比特。</strong></li></ul>"
+          "html": "<p>通式：</p>\n<div class=\"formula\">$$T \\approx \\frac{\\text{数据量}}{\\text{带宽}} + \\text{步数}\\times\\text{单步延迟}$$</div>\n<p>Ring AllReduce（$p$ 张卡，总数据量 $M$，链路带宽 $B$，单步启动延迟 $\\alpha$）：</p>\n<div class=\"formula\">$$T \\approx \\frac{2(p-1)}{p}\\cdot\\frac{M}{B} + 2(p-1)\\alpha$$</div>\n<ul><li>Ring AllReduce 共 $2(p-1)$ 步，每步传 $M/p$。</li><li><strong>注意单位：$1\\text{ B}=8\\text{ b}$；100 GB/s 是字节，100 Gb/s 是比特。</strong></li></ul>"
         },
         {
           "title": "1.6 显存估算（混合精度 Adam，不计激活）",
-          "html": "<p>每参数占用：</p>\n<ul><li>权重（fp16/bf16）：2 B</li><li>梯度（fp16/bf16）：2 B</li><li>Adam 优化器状态（fp32 主权重 + m + v）：4+4+4 = 12 B</li></ul>\n<pre><code>合计 = 16 B / 参数</code></pre>\n<ul><li>N 个参数（十亿级）：<code>16N GB</code></li><li>13B 模型：<code>13 × 16 = 208 GB</code></li><li>ZeRO-3 切 8 卡：<code>208 / 8 = 26 GB/卡</code></li></ul>"
+          "html": "<p>每参数占用：</p>\n<ul><li>权重（fp16/bf16）：2 B</li><li>梯度（fp16/bf16）：2 B</li><li>Adam 优化器状态（fp32 主权重 + m + v）：$4+4+4=12$ B</li></ul>\n<div class=\"formula\">$$\\text{合计} = 16\\text{ B/参数}$$</div>\n<ul><li>$N$ 个参数（十亿级）：$16N\\text{ GB}$</li><li>13B 模型：$13\\times16=208\\text{ GB}$</li><li>ZeRO-3 切 8 卡：$208/8=26\\text{ GB/卡}$</li></ul>"
         },
         {
           "title": "1.7 精度格式",
@@ -49,11 +49,11 @@ const COURSE_DATA = {
         },
         {
           "title": "2. 用 Amdahl 定律解释：GPU 增加 8 倍，训练速度为什么往往达不到 8 倍？",
-          "html": "<ul><li><code>S = 1/(f + (1-f)/p)</code>，GPU 增加 8 倍即 <code>p=8</code>。</li><li><strong>通信、同步、流水线气泡、IO 等属于不可并行部分 f</strong>，它们不随 GPU 数增加而缩短。</li><li>所以实际加速比小于 8。例：f=8% 时 <code>S=1/(0.08+0.92/8)≈5.13</code>。</li></ul>"
+          "html": "<ul><li>$S = \\frac{1}{f + (1-f)/p}$，GPU 增加 8 倍即 $p=8$。</li><li><strong>通信、同步、流水线气泡、IO 等属于不可并行部分 $f$</strong>，它们不随 GPU 数增加而缩短。</li><li>所以实际加速比小于 8。例：$f=8\\%$ 时 $S=\\frac{1}{0.08+0.92/8}\\approx 5.13$。</li></ul>"
         },
         {
           "title": "3. GPipe 和 1F1B 的气泡大小是否相同？二者的主要区别是什么？",
-          "html": "<ul><li><strong>理论上气泡大小相同</strong>：相同 p、m 下气泡占比都是 <code>(p-1)/(m+p-1)</code>。</li><li>主要区别：<ul><li><strong>GPipe</strong>：先全部前向，再全部反向，需要保存全部 m 个微批的激活，<strong>激活显存大</strong>。</li><li><strong>1F1B</strong>：预热后稳态按“一前一后”交替执行，只需保留约 p 个微批的激活，<strong>大幅节省激活显存</strong>，吞吐接近。</li><li>交错式（v&gt;1）1F1B 气泡还能再减小。</li></ul></li></ul>"
+          "html": "<ul><li><strong>理论上气泡大小相同</strong>：相同 $p$、$m$ 下气泡占比都是 $\\frac{p-1}{m+p-1}$。</li><li>主要区别：<ul><li><strong>GPipe</strong>：先全部前向，再全部反向，需要保存全部 m 个微批的激活，<strong>激活显存大</strong>。</li><li><strong>1F1B</strong>：预热后稳态按“一前一后”交替执行，只需保留约 p 个微批的激活，<strong>大幅节省激活显存</strong>，吞吐接近。</li><li>交错式（$v&gt;1$）1F1B 气泡还能再减小。</li></ul></li></ul>"
         },
         {
           "title": "4. 为什么张量并行一般限制在单台服务器内部？",
@@ -65,7 +65,7 @@ const COURSE_DATA = {
         },
         {
           "title": "6. 参数服务器架构与 Ring AllReduce 去中心化架构各自的瓶颈在哪里？",
-          "html": "<ul><li><strong>参数服务器 PS</strong>：中心 server 存参数、做聚合，<strong>中心节点带宽成为热点，且有单点故障</strong>；扩到万卡时 server 是瓶颈。</li><li><strong>Ring AllReduce</strong>：去中心化，无中心瓶颈，带宽利用率高；但<strong>延迟项随节点数线性增长</strong>（步数 <code>2(p-1)</code>），节点越多启动延迟累计越大，且依赖稳定高速网络/NCCL。</li></ul>"
+          "html": "<ul><li><strong>参数服务器 PS</strong>：中心 server 存参数、做聚合，<strong>中心节点带宽成为热点，且有单点故障</strong>；扩到万卡时 server 是瓶颈。</li><li><strong>Ring AllReduce</strong>：去中心化，无中心瓶颈，带宽利用率高；但<strong>延迟项随节点数线性增长</strong>（步数 $2(p-1)$），节点越多启动延迟累计越大，且依赖稳定高速网络/NCCL。</li></ul>"
         },
         {
           "title": "7. 同步 SGD 与异步 SGD 有什么区别？大模型训练为什么普遍采用同步方式？",
@@ -85,19 +85,19 @@ const COURSE_DATA = {
       "sections": [
         {
           "title": "1. Amdahl 与 Gustafson",
-          "html": "<p>题目：每步 8% 时间无法并行，求 256 卡 Amdahl 上限；弱扩展按 Gustafson 求加速比。</p>\n<pre><code>f = 0.08, p = 256\nAmdahl: S = 1/(0.08 + 0.92/256) ≈ 11.96\nGustafson: S = 256 - 0.08×255 = 235.6</code></pre>\n<p>★答案：<strong>Amdahl≈11.96；Gustafson=235.6</strong>。</p>"
+          "html": "<p>题目：每步 8% 时间无法并行，求 256 卡 Amdahl 上限；弱扩展按 Gustafson 求加速比。</p>\n<div class=\"formula\">$$\\begin{aligned}\nf &amp;= 0.08,\\quad p = 256 \\\\\nS_{\\text{Amdahl}} &amp;= \\frac{1}{0.08 + 0.92/256} \\approx 11.96 \\\\\nS_{\\text{Gustafson}} &amp;= 256 - 0.08\\times255 = 235.6\n\\end{aligned}$$</div>\n<p>★答案：<strong>Amdahl≈11.96；Gustafson=235.6</strong>。</p>"
         },
         {
           "title": "2. 流水线气泡",
-          "html": "<p>题目：4 级流水线，12 个微批次，求 GPipe 气泡占比；交错 v=2 的 1F1B 后约为多少。</p>\n<pre><code>p = 4, m = 12\nGPipe: (4-1)/(12+4-1) = 3/15 = 20%\n交错 v=2: (p-1)/(v·m+p-1)=3/(2×12+4-1)=3/27≈11.1%\n或: 1.5/13.5≈11.1%</code></pre>\n<p>★答案：<strong>GPipe 气泡 20%；交错式 1F1B 约 11.1%</strong>。</p>"
+          "html": "<p>题目：4 级流水线，12 个微批次，求 GPipe 气泡占比；交错 v=2 的 1F1B 后约为多少。</p>\n<div class=\"formula\">$$\\begin{aligned}\np &amp;= 4,\\quad m = 12 \\\\\n\\text{GPipe} &amp;= \\frac{4-1}{12+4-1} = \\frac{3}{15} = 20\\% \\\\\n\\text{交错 } v=2 &amp;= \\frac{p-1}{v m + p - 1} = \\frac{3}{2\\times12+4-1} = \\frac{3}{27}\\approx 11.1\\% \\\\\n\\text{或：} &amp;\\frac{1.5}{13.5}\\approx 11.1\\%\n\\end{aligned}$$</div>\n<p>★答案：<strong>GPipe 气泡 20%；交错式 1F1B 约 11.1%</strong>。</p>"
         },
         {
           "title": "3. Ring AllReduce 通信时间",
-          "html": "<p>题目：8 卡同步 2 GB 梯度，链路带宽 100 GB/s，每步启动延迟 10 μs。</p>\n<pre><code>带宽项 = 2(p-1)/p × M/B\n       = 2×7/8 × 2GB / 100GB/s\n       = 3.5GB / 100GB/s\n       = 0.035s = 35ms\n延迟项 = 2(p-1)×α = 2×7×10μs = 140μs = 0.14ms\n合计 ≈ 35.14ms ≈ 35.1ms</code></pre>\n<p>★答案：<strong>带宽项 35 ms，延迟项 0.14 ms，合计约 35.1 ms</strong>。</p>"
+          "html": "<p>题目：8 卡同步 2 GB 梯度，链路带宽 100 GB/s，每步启动延迟 10 μs。</p>\n<div class=\"formula\">$$\\begin{aligned}\n\\text{带宽项} &amp;= \\frac{2(p-1)}{p}\\cdot\\frac{M}{B}\n= \\frac{2\\times7}{8}\\cdot\\frac{2\\text{ GB}}{100\\text{ GB/s}}\n= 0.035\\text{ s} = 35\\text{ ms} \\\\\n\\text{延迟项} &amp;= 2(p-1)\\alpha = 2\\times7\\times10\\,\\mu\\text{s} = 140\\,\\mu\\text{s} = 0.14\\text{ ms} \\\\\n\\text{合计} &amp;\\approx 35.14\\text{ ms}\\approx 35.1\\text{ ms}\n\\end{aligned}$$</div>\n<p>★答案：<strong>带宽项 35 ms，延迟项 0.14 ms，合计约 35.1 ms</strong>。</p>"
         },
         {
           "title": "4. 显存估算",
-          "html": "<p>题目：13B 模型混合精度 Adam，不计激活，需要多少显存？8 卡 ZeRO-3 后每卡多少？</p>\n<pre><code>每参数 = 权重2 + 梯度2 + Adam(fp32权重4+m4+v4)=16 B\n13B = 13 × 16 = 208 GB\nZeRO-3 8卡：208/8 = 26 GB/卡</code></pre>\n<p>★答案：<strong>总显存 208 GB；ZeRO-3 8 卡每卡 26 GB</strong>。</p>"
+          "html": "<p>题目：13B 模型混合精度 Adam，不计激活，需要多少显存？8 卡 ZeRO-3 后每卡多少？</p>\n<div class=\"formula\">$$\\begin{aligned}\n\\text{每参数} &amp;= 2 + 2 + (4+4+4) = 16\\text{ B} \\\\\n\\text{总显存} &amp;= 13\\times16 = 208\\text{ GB} \\\\\n\\text{ZeRO-3 8 卡} &amp;= 208/8 = 26\\text{ GB/卡}\n\\end{aligned}$$</div>\n<p>★答案：<strong>总显存 208 GB；ZeRO-3 8 卡每卡 26 GB</strong>。</p>"
         },
         {
           "title": "5. MapReduce 精确去重",
@@ -189,7 +189,7 @@ const COURSE_DATA = {
         },
         {
           "title": "简答 1：Amdahl 定律及意义",
-          "html": "<p><strong>定义与公式：</strong> 固定问题规模 <code>W</code>，串行比例 <code>f = Ws/W</code>，可并行比例 <code>1-f</code>，使用 <code>p</code> 个处理器：</p>\n<pre><code>Tp = W·(f + (1-f)/p)\nS = T1/Tp = 1 / (f + (1-f)/p)\np→∞ 时 S→1/f</code></pre>\n<p>考虑通信、同步、调度等额外开销 <code>Wo</code>：</p>\n<pre><code>S = 1 / (f + (1-f)/p + Wo/W)</code></pre>\n<p><strong>意义：</strong></p>\n<ol><li>揭示串行瓶颈：加速比上限 <code>1/f</code>，处理器再多也不能突破。</li><li>指导优化：不能只堆处理器，要减少串行部分以及通信、同步、空闲等待开销。</li><li>适用范围：固定问题规模的强扩展；与 Gustafson 互补（弱扩展 <code>S=p-f(p-1)</code>）。</li><li>大模型训练中，<code>f</code> 对应不可重叠的通信、同步等待、流水线气泡等。</li></ol>\n<p><strong>局限：</strong> 假设问题规模不变，未考虑可扩放性；大系统常用 Gustafson / Sun-Ni。</p>"
+          "html": "<p><strong>定义与公式：</strong> 固定问题规模 $W$，串行比例 $f = W_s/W$，可并行比例 $1-f$，使用 $p$ 个处理器：</p>\n<div class=\"formula\">$$T_p = W\\left(f + \\frac{1-f}{p}\\right),\\qquad\nS = \\frac{T_1}{T_p} = \\frac{1}{f + \\frac{1-f}{p}},\\qquad\n\\lim_{p\\to\\infty} S = \\frac{1}{f}$$</div>\n<p>考虑通信、同步、调度等额外开销 $W_o$：</p>\n<div class=\"formula\">$$S = \\frac{1}{f + \\frac{1-f}{p} + \\frac{W_o}{W}}$$</div>\n<p><strong>意义：</strong></p>\n<ol><li>揭示串行瓶颈：加速比上限 $1/f$，处理器再多也不能突破。</li><li>指导优化：不能只堆处理器，要减少串行部分以及通信、同步、空闲等待开销。</li><li>适用范围：固定问题规模的强扩展；与 Gustafson 互补（弱扩展 $S=p-f(p-1)$）。</li><li>大模型训练中，$f$ 对应不可重叠的通信、同步等待、流水线气泡等。</li></ol>\n<p><strong>局限：</strong> 假设问题规模不变，未考虑可扩放性；大系统常用 Gustafson / Sun-Ni。</p>"
         },
         {
           "title": "简答 2：Shared Memory 是什么",
@@ -201,11 +201,11 @@ const COURSE_DATA = {
         },
         {
           "title": "简答 4：Lamport 时间的意义",
-          "html": "<p><strong>背景：</strong> 分布式系统无全局物理时钟，各节点时钟有偏移和漂移；Lamport 提出逻辑时钟，用单调递增计数器给事件打时间戳，刻画 happened-before（→）因果序。</p>\n<p><strong>happened-before：</strong> HB1 同进程内按先后；HB2 消息发送→接收；HB3 传递性。无 → 关系则并发。</p>\n<p><strong>规则：</strong></p>\n<ul><li>LC1：进程每执行一个事件前 <code>Li = Li + 1</code>，用新值作时间戳。</li><li>LC2：发送消息附带当前 <code>Li</code>；接收消息 <code>(m,t)</code> 时先 <code>Lj = max(Lj, t)</code>，再执行 LC1（加 1）。</li></ul>\n<p><strong>性质：</strong> <code>e→e&#39; ⇒ L(e)&lt;L(e&#39;)</code>；反之不成立（并发事件可能一大一小）。用 <code>(时间戳, 进程号)</code> 排序可得全局全序。</p>\n<p><strong>意义/用途：</strong></p>\n<ol><li>无全局物理时钟下提供因果顺序，是排序、一致性、因果分析的基础。</li><li>用于分布式互斥（按 <code>(T, pid)</code> 排序避免死锁）、日志/调试、冲突检测、快照等。</li><li>引出向量时钟：<code>e→e&#39; ⇔ V(e)&lt;V(e&#39;)</code>，更精确但开销更大。</li></ol>\n<p><strong>注意：</strong> 逻辑时间不代表真实物理时刻；并发事件顺序无物理意义。</p>"
+          "html": "<p><strong>背景：</strong> 分布式系统无全局物理时钟，各节点时钟有偏移和漂移；Lamport 提出逻辑时钟，用单调递增计数器给事件打时间戳，刻画 happened-before（→）因果序。</p>\n<p><strong>happened-before：</strong> HB1 同进程内按先后；HB2 消息发送→接收；HB3 传递性。无 → 关系则并发。</p>\n<p><strong>规则：</strong></p>\n<ul><li>LC1：进程每执行一个事件前 $L_i \\leftarrow L_i + 1$，用新值作时间戳。</li><li>LC2：发送消息附带当前 $L_i$；接收消息 $(m,t)$ 时先 $L_j \\leftarrow \\max(L_j, t)$，再执行 LC1（加 1）。</li></ul>\n<p><strong>性质：</strong> $e\\to e&#39; \\Rightarrow L(e)&lt;L(e&#39;)$；反之不成立（并发事件可能一大一小）。用 $(时间戳, 进程号)$ 排序可得全局全序。</p>\n<p><strong>意义/用途：</strong></p>\n<ol><li>无全局物理时钟下提供因果顺序，是排序、一致性、因果分析的基础。</li><li>用于分布式互斥（按 <code>(T, pid)</code> 排序避免死锁）、日志/调试、冲突检测、快照等。</li><li>引出向量时钟：$e\\to e&#39; \\Leftrightarrow V(e)&lt;V(e&#39;)$，更精确但开销更大。</li></ol>\n<p><strong>注意：</strong> 逻辑时间不代表真实物理时刻；并发事件顺序无物理意义。</p>"
         },
         {
           "title": "简答 5：基于环的选举算法",
-          "html": "<p><strong>目标：</strong> N 个进程按逻辑环排列，选举最大标识符进程为协调者；每个进程只与后继通信。</p>\n<p><strong>步骤：</strong></p>\n<ol><li>初始所有进程为非参与者；任意进程可发起。</li><li>发起者标记参与者，令 <code>idmsg = 自己的 ID</code>，向后继发 <code>{elect, idmsg}</code>。</li><li>收到 elect 的进程标记参与者，取 <code>idmsg = max(idmsg, 自己的 ID)</code> 继续转发。</li><li>当某进程收到 <code>idmsg == 自己的 ID</code>，说明自己的 ID 已绕环一周且没被更大 ID 取代，它就是最大 ID：成为协调者，标记非参与者，向邻居发 <code>{elected, id}</code>。</li><li>其他进程收到 elected 后记录协调者、标记非参与者并转发，直到所有进程都知道结果。</li></ol>\n<p><strong>示例：</strong> 17 发起，沿途取 max；遇到 24 后 idmsg=24；消息回到 24 时 24 收到 24，当选并宣布 elected(24)。</p>\n<p><strong>正确性：</strong> 无故障时最大 ID 消息必绕回自己，只有最大 ID 会看到 <code>idmsg==id</code>，协调者唯一；elected 绕环一周使所有进程获知。</p>\n<p><strong>性能：</strong> 最坏约 <code>3N-1</code> 个消息、回转时间 <code>3N-1</code>；最好回转时间 <code>2N</code>。</p>\n<p><strong>缺点：</strong> 无容错，环上任一进程崩溃则环断裂、算法可能无法终止；需故障检测和重构环。与 Bully 对比：Bully 在同步系统用超时，最坏 O(N²) 消息。</p>"
+          "html": "<p><strong>目标：</strong> N 个进程按逻辑环排列，选举最大标识符进程为协调者；每个进程只与后继通信。</p>\n<p><strong>步骤：</strong></p>\n<ol><li>初始所有进程为非参与者；任意进程可发起。</li><li>发起者标记参与者，令 <code>idmsg = 自己的 ID</code>，向后继发 <code>{elect, idmsg}</code>。</li><li>收到 elect 的进程标记参与者，取 <code>idmsg = max(idmsg, 自己的 ID)</code> 继续转发。</li><li>当某进程收到 <code>idmsg == 自己的 ID</code>，说明自己的 ID 已绕环一周且没被更大 ID 取代，它就是最大 ID：成为协调者，标记非参与者，向邻居发 <code>{elected, id}</code>。</li><li>其他进程收到 elected 后记录协调者、标记非参与者并转发，直到所有进程都知道结果。</li></ol>\n<p><strong>示例：</strong> 17 发起，沿途取 max；遇到 24 后 idmsg=24；消息回到 24 时 24 收到 24，当选并宣布 elected(24)。</p>\n<p><strong>正确性：</strong> 无故障时最大 ID 消息必绕回自己，只有最大 ID 会看到 <code>idmsg==id</code>，协调者唯一；elected 绕环一周使所有进程获知。</p>\n<p><strong>性能：</strong> 最坏约 $3N-1$ 个消息、回转时间 $3N-1$；最好回转时间 $2N$。</p>\n<p><strong>缺点：</strong> 无容错，环上任一进程崩溃则环断裂、算法可能无法终止；需故障检测和重构环。与 Bully 对比：Bully 在同步系统用超时，最坏 $O(N^2)$ 消息。</p>"
         },
         {
           "title": "算法 1：共享内存的并行归并排序",
@@ -217,11 +217,11 @@ const COURSE_DATA = {
         },
         {
           "title": "算法 3：MapReduce 统计物品对出现次数",
-          "html": "<p><strong>定义：</strong> 输入 <code>record_id → 物品列表</code>，统计同一记录中共同出现的无序物品对次数；对每条记录去重、规范成 <code>a&lt;b</code>；L 个不同物品产生 <code>C(L,2)=L(L-1)/2</code> 个键值对。</p>\n<p><strong>伪代码：</strong></p>\n<pre><code>map(record_id, items):\n    items = sort(unique(items))\n    for i = 0 to len(items)-2:\n        for j = i+1 to len(items)-1:\n            emit((items[i], items[j]), 1)\n\ncombine(pair, values):          // 可选\n    emit(pair, sum(values))\n\nreduce(pair, values):\n    emit(pair, sum(values))</code></pre>\n<p><strong>示例：</strong> T1={apple,banana,cherry} 输出 (apple,banana)1、(apple,cherry)1、(banana,cherry)1；T2={apple,banana} 再贡献 (apple,banana)1；reduce 后 (apple,banana)=2。</p>\n<p><strong>Combiner：</strong> 可用，求和满足结合律/交换律；先在 map 端合并可大幅减少 shuffle；可用 in-mapper combining 维护哈希表。</p>\n<p><strong>复杂度：</strong> 每条记录 O(L²)，总输出 O(ΣL²)；记录很长时可改 Stripes：<code>a → {b:1, c:1, ...}</code>，reduce 对关联数组逐元素求和；比 Pairs 键值对少但可能占内存。</p>\n<p><strong>若题意是相邻物品对：</strong> <code>for i=0..L-2: emit((items[i],items[i+1]),1)</code>。答题先说明假设。</p>"
+          "html": "<p><strong>定义：</strong> 输入 <code>record_id → 物品列表</code>，统计同一记录中共同出现的无序物品对次数；对每条记录去重、规范成 <code>a&lt;b</code>；$L$ 个不同物品产生 $\\binom{L}{2}=L(L-1)/2$ 个键值对。</p>\n<p><strong>伪代码：</strong></p>\n<pre><code>map(record_id, items):\n    items = sort(unique(items))\n    for i = 0 to len(items)-2:\n        for j = i+1 to len(items)-1:\n            emit((items[i], items[j]), 1)\n\ncombine(pair, values):          // 可选\n    emit(pair, sum(values))\n\nreduce(pair, values):\n    emit(pair, sum(values))</code></pre>\n<p><strong>示例：</strong> T1={apple,banana,cherry} 输出 (apple,banana)1、(apple,cherry)1、(banana,cherry)1；T2={apple,banana} 再贡献 (apple,banana)1；reduce 后 (apple,banana)=2。</p>\n<p><strong>Combiner：</strong> 可用，求和满足结合律/交换律；先在 map 端合并可大幅减少 shuffle；可用 in-mapper combining 维护哈希表。</p>\n<p><strong>复杂度：</strong> 每条记录 O(L²)，总输出 O(ΣL²)；记录很长时可改 Stripes：<code>a → {b:1, c:1, ...}</code>，reduce 对关联数组逐元素求和；比 Pairs 键值对少但可能占内存。</p>\n<p><strong>若题意是相邻物品对：</strong> <code>for i=0..L-2: emit((items[i],items[i+1]),1)</code>。答题先说明假设。</p>"
         },
         {
           "title": "算法 4：分布式并行 PSRS 排序",
-          "html": "<p><strong>基本思想：</strong> p 个处理器各有本地内存；每处理器先排序本地段；正则采样选全局主元并广播；按主元把本地数据切成 p 段；all-to-all 交换，把第 j 段发给 P_j；每处理器把收到的 p 个有序段归并，拼接即全局有序。</p>\n<p><strong>八步：</strong></p>\n<ol><li>均匀划分：n 个元素分 p 段，每段 m=n/p，P_i 得 A_i。</li><li>局部排序：各 P_i 串行排序 A_i。</li><li>正则采样：每个 P_i 取 p 个样本 <code>sample[j]=A_i[j*m/p]</code>（j=0..p-1，等价每隔 n/p² 取一个），共 p² 个。</li><li>样本排序与选主元：收集 p² 样本排序；取 0-based 下标 <code>(k+1)p-1</code>（k=0..p-2），即第 p,2p,...,(p-1)p 个样本，共 p-1 个主元；广播给所有处理器。</li><li>主元划分：各 P_i 把本段切成 p 个桶 B_i[0..p-1]（边界用统一 upper_bound 规则）。</li><li>全局交换：all-to-all，P_i 把 B_i[j] 发给 P_j；P_j 收到 p 个有序段。</li><li>归并：每个 P_j 对收到的 p 个有序段做 p 路归并，得本地有序块 C_j。</li><li>输出：按 P_0..P_{p-1} 拼接 C_j。</li></ol>\n<p><strong>MPI 伪代码要点：</strong></p>\n<pre><code>sort(local, local+m);\nfor j=0..p-1: mySample[j]=local[j*m/p];\nMPI_Gather 收集样本到 rank 0;\nrank 0 排序 p² 样本, 取 pivots[k]=allSamples[(k+1)*p-1];\nMPI_Bcast 广播主元;\n按主元用 upper_bound 分桶, 统计 sendCounts;\nMPI_Alltoall 交换桶大小;\nMPI_Alltoallv 交换各桶数据;\n各进程本地 p 路归并。</code></pre>\n<p><strong>示例：</strong> N=27，p=3，每段 9 个；每段取 3 个样本（0,3,6），共 9 个；排序后取第 3、6 个为 2 个主元；各段分 3 桶；all-to-all；每处理器 3 路归并。</p>\n<p><strong>复杂度：</strong> 局部排序 O((n/p)log(n/p))；样本排序 O(p² log p)；每处理器收发约 n/p 数据；空间 O(n/p + p)。</p>\n<p><strong>易错：</strong> 样本数 p²、主元数 p-1 记错；忘广播；第 j 段应发 P_j；忘记全局交换后每处理器收到 p 段；重复值边界要统一；PSRS 是分布式存储算法，不是共享内存归并排序。</p>"
+          "html": "<p><strong>基本思想：</strong> p 个处理器各有本地内存；每处理器先排序本地段；正则采样选全局主元并广播；按主元把本地数据切成 p 段；all-to-all 交换，把第 j 段发给 P_j；每处理器把收到的 p 个有序段归并，拼接即全局有序。</p>\n<p><strong>八步：</strong></p>\n<ol><li>均匀划分：n 个元素分 p 段，每段 m=n/p，P_i 得 A_i。</li><li>局部排序：各 P_i 串行排序 A_i。</li><li>正则采样：每个 P_i 取 p 个样本 <code>sample[j]=A_i[j*m/p]</code>（j=0..p-1，等价每隔 n/p² 取一个），共 p² 个。</li><li>样本排序与选主元：收集 p² 样本排序；取 0-based 下标 <code>(k+1)p-1</code>（k=0..p-2），即第 p,2p,...,(p-1)p 个样本，共 p-1 个主元；广播给所有处理器。</li><li>主元划分：各 P_i 把本段切成 p 个桶 B_i[0..p-1]（边界用统一 upper_bound 规则）。</li><li>全局交换：all-to-all，P_i 把 B_i[j] 发给 P_j；P_j 收到 p 个有序段。</li><li>归并：每个 P_j 对收到的 p 个有序段做 p 路归并，得本地有序块 C_j。</li><li>输出：按 P_0..P_{p-1} 拼接 C_j。</li></ol>\n<p><strong>MPI 伪代码要点：</strong></p>\n<pre><code>sort(local, local+m);\nfor j=0..p-1: mySample[j]=local[j*m/p];\nMPI_Gather 收集样本到 rank 0;\nrank 0 排序 p² 样本, 取 pivots[k]=allSamples[(k+1)*p-1];\nMPI_Bcast 广播主元;\n按主元用 upper_bound 分桶, 统计 sendCounts;\nMPI_Alltoall 交换桶大小;\nMPI_Alltoallv 交换各桶数据;\n各进程本地 p 路归并。</code></pre>\n<p><strong>示例：</strong> N=27，p=3，每段 9 个；每段取 3 个样本（0,3,6），共 9 个；排序后取第 3、6 个为 2 个主元；各段分 3 桶；all-to-all；每处理器 3 路归并。</p>\n<p><strong>复杂度：</strong> 局部排序 $O\\!\\left(\\frac{n}{p}\\log\\frac{n}{p}\\right)$；样本排序 $O(p^2\\log p)$；每处理器收发约 $n/p$ 数据；空间 $O(n/p+p)$。</p>\n<p><strong>易错：</strong> 样本数 p²、主元数 p-1 记错；忘广播；第 j 段应发 P_j；忘记全局交换后每处理器收到 p 段；重复值边界要统一；PSRS 是分布式存储算法，不是共享内存归并排序。</p>"
         }
       ]
     }
